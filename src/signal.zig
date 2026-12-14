@@ -11,5 +11,9 @@
 //!   clean up after the outermost `emit`. Write a test for each of these cases first.
 //! - The context must outlive the connection. Disconnect in the owner's `deinit`.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Signal.h`: `SignalHub`, `Connection`, `ScopedConnection`. `tests/test_aui_signal.cpp`
+//!   covers disconnecting while emitting; port it with the type.
+//!
 //! Tools
 //! - std: `std.ArrayList` with `swapRemove` for the cleanup step.

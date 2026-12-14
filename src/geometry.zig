@@ -9,5 +9,8 @@
 //!
 //! Good first file: no dependencies and easy to test.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Geometry.h`: `Rect`, `Thickness`, `Corners`.
+//!
 //! Tools
 //! - std: `std.math.clamp`, `std.math.lerp`, `std.testing.expectApproxEqAbs`.

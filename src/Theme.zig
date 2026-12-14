@@ -14,6 +14,9 @@
 //! Watch out
 //! - The focus ring must be visible in every theme. Keyboard users have nothing else.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Theme.h`: `Palette`, `Metrics`, `Style`, `WidgetStyle`, `ScrollPhysics`.
+//!
 //! Tools
 //! - std: `std.zon.parse` to load, `std.EnumArray(Part, Style)` to store.
 //!

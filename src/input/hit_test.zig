@@ -11,6 +11,10 @@
 //! - Run hover again after layout or scrolling, even when the pointer did not move.
 //! - A finger is larger than a mouse tip. Extend small targets to about 24 logical pixels for touch.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Inside `UIRoot` in C++. The AuraUIDemo smoke test checks hit testing inside a scrolled list; scroll offsets are
+//!   where hit testing usually goes wrong.
+//!
 //! Links
 //! - Event order in browsers: https://www.w3.org/TR/uievents/#event-flow
 //! - Pointer capture: https://www.w3.org/TR/pointerevents3/#pointer-capture

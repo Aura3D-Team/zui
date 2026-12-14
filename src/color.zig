@@ -11,6 +11,10 @@
 //!   border and render to an `_SRGB` target.
 //! - Premultiply after converting to linear, not before.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Aura3D packs colours once per draw command with `gfx::packColor` (`engine/include/aura/Core/Quad.h`): sRGB 8 bits
+//!   for RGB, linear alpha. Blend in linear space and pack at the end, or gradients band.
+//!
 //! Tools
 //! - std: `std.fmt.parseInt` for hex digits. Make `fromHex` work at comptime, so a wrong literal is a compile error.
 //!

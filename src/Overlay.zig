@@ -13,6 +13,10 @@
 //! - Escape closes the top entry only.
 //! - The anchor can move or disappear while the popup is open. Update the position, or close it.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Overlay.h`: `OverlayLayer` with `OverlayDesc` and `OverlayTransition`.
+//!   `tests/test_aui_overlay.cpp` covers opening, dismissing on outside clicks, and stacking.
+//!
 //! Links
 //! - Dialog keyboard rules: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 //! - Placement, flipping and shifting explained: https://floating-ui.com/docs/getting-started

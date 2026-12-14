@@ -13,5 +13,8 @@
 //! Watch out
 //! - Handle spans from the smallest to the largest. The result is then the same for any child order.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `Grid` in `engine/include/aura/UI/Widgets/Layouts.h`.
+//!
 //! Links
 //! - Track sizing algorithm: https://www.w3.org/TR/css-grid-2/#algo-track-sizing

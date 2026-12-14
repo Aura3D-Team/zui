@@ -21,6 +21,11 @@
 //! - Removing a widget also clears its focus, hover, capture and running animations. Forgetting one leaves a dangling
 //!   pointer, the most common crash in this kind of toolkit.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Widget.h`: virtual `measure`, `arrange`, `paint` and event handlers; `WidgetRef` is a weak
+//!   reference that clears when the widget is removed. The lifecycle tests (`tests/test_aui_lifecycle.cpp`) are worth
+//!   porting first: removal during a signal is where retained UIs crash.
+//!
 //! Tools
 //! - std: `std.DoublyLinkedList` shows the embedded-node pattern with `@fieldParentPtr`.
 //! - std: `std.heap.MemoryPool` when one widget type is created in the thousands.

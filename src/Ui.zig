@@ -17,6 +17,10 @@
 //! - One tree belongs to one thread.
 //! - Sizes are logical pixels. The scale factor is applied once, when the draw list is turned into GPU data.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/UIRoot.h`: owns the tree, routes input, keeps focus and the overlay layer. `UIView.h`
+//!   connects it to a window and an `IRenderer`, with DPI scaling (`ViewScaling`).
+//!
 //! Tools
 //! - std: `std.heap.ArenaAllocator` for data that lives one frame, reset with `.retain_capacity`.
 //! - dvui (MIT, Zig 0.17): the most used Zig interface library. It is immediate mode, the other school. Worth reading for

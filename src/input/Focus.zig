@@ -9,6 +9,9 @@
 //! Watch out
 //! - When the focused widget is removed or disabled, move focus to the nearest neighbour. Do not just lose it.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Inside `UIRoot` in C++; `tests/test_aui_input.cpp` covers Tab order.
+//!
 //! Links
 //! - Keyboard interface rules: https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
 //! - When to show the ring: https://www.w3.org/TR/selectors-4/#the-focus-visible-pseudo

@@ -9,5 +9,8 @@
 //! - State such as focus and selection belongs to the index, not to the row widget, because rows are reused.
 //! - Tell accessibility the total count and each row's position.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Nothing in C++: AuraUIDemo builds every row of its list. This is new.
+//!
 //! Links
 //! - Size and position of rows not loaded: https://www.w3.org/TR/wai-aria-1.2/#aria-setsize

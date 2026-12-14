@@ -23,6 +23,11 @@
 //! - Portable tier: split the list where the texture changes.
 //! - Output premultiplied alpha, with blend factors `one, one_minus_src_alpha`.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Backend/DrawListRenderer.h` talks to `IRenderer` directly: `drawQuads` per texture run.
+//!   Keeping that behind an interface here is what makes zui testable without zender (`tests/StubRenderer.h` plays this
+//!   role in C++).
+//!
 //! Links
 //! - Interfaces in Zig, the allocator as example: https://ziglang.org/documentation/0.17.0/#Implementing-an-Allocator
 //! - A full GPU interface with this design: https://zed.dev/blog/videogame

@@ -199,3 +199,12 @@ Old paths are relative to `engine/include/aura/UI/` in the C++ Aura3D repository
 | `Overlay.h` | `Overlay.zig` | |
 | `WindowDecoration.h` | `widgets/WindowFrame.zig` | |
 | none | `widgets/VirtualList.zig` | new |
+
+## Lessons from Aura3D 0.13
+
+Each file in `src/` has an "In Aura3D (C++ 0.13)" note pointing at the C++ class it replaces.
+
+1. **Pack quads small.** AuraUI moved from `drawBatch` (four vertices and six indices, 168 bytes a quad) to 24-byte instanced quads: one draw call per texture run. Keep `draw/Packed.zig` that compact.
+2. **f16 sizes are exact only up to 2048.** A quad larger than 2048 device pixels goes out as two (`draw/Packed.zig`).
+3. **Test without a GPU.** The C++ paint and raster tests draw into a renderer that keeps textures in CPU memory (`tests/StubRenderer.h`). `Renderer.zig` as an interface gives zui the same for free.
+4. **Drive every widget in a smoke test.** `AuraUIDemo --smoke-test` clicks through the whole gallery headlessly. It once failed because it compared a dropdown's entry count with a constant after the data changed: compare with the data.

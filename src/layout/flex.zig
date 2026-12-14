@@ -14,6 +14,10 @@
 //! Watch out
 //! - Step 4 is the part that simple versions skip. Without it, children overflow.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `Row` / `Column` in `engine/include/aura/UI/Widgets/Layouts.h` hold the math today. `tests/test_aui_layout.cpp`
+//!   has the cases to port to `tests/layout_cases.zig`.
+//!
 //! Tools
 //! - clay (zlib, C) and its Zig bindings: a complete and fast layout in one header. Read how it distributes space.
 //!   https://github.com/nicbarker/clay

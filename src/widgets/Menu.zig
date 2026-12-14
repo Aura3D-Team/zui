@@ -5,5 +5,8 @@
 //! - A submenu opens after a short delay. Moving diagonally towards it must not close it: keep it open while the pointer
 //!   moves inside the triangle towards the submenu.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `Menu` in `engine/include/aura/UI/Widgets/Menus.h`.
+//!
 //! Links
 //! - Keyboard and roles: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/

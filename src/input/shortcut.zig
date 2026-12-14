@@ -9,6 +9,9 @@
 //! Watch out
 //! - On many European keyboards, AltGr arrives as Ctrl+Alt. Do not treat it as a shortcut when the event also produced text.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `Shortcut` in `engine/include/aura/UI/Core/Event.h`.
+//!
 //! Tools
 //! - std: `std.StaticStringMap(Key)` for the names, `std.mem.splitScalar` for the parts.
 //!

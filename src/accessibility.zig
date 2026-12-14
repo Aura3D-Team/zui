@@ -12,6 +12,10 @@
 //! - Ids must stay the same between frames, or the screen reader loses its place.
 //! - An icon button has no text. Require a label, at least with a log warning in debug builds.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Accessibility.h`: `AccessibilityNode` per widget, plain data; its header says nothing
+//!   talks to AT-SPI, UI Automation or NSAccessibility yet.
+//!
 //! Tools
 //! - accesskit-c: C bindings with prebuilt libraries. Translate the header in build.zig.
 //!   https://github.com/AccessKit/accesskit-c

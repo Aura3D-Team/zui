@@ -17,5 +17,9 @@
 //! - Shaped text is borrowed. Its owner must keep it alive until the list is cleared.
 //! - Opacity on a group of overlapping shapes is not the same as opacity on each one. Start with "each one" and document it.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/DrawList.h`: `DrawCommand`s with `ClipScope` and `EffectScope`; `ShapedText` for text
+//!   runs.
+//!
 //! Tools
 //! - std: `std.ArrayList(Command)` with `clearRetainingCapacity`. `std.testing.expectEqualDeep` in tests.

@@ -14,6 +14,9 @@
 //!   from users, use FreeType or HarfBuzz.
 //! - Check the license before shipping a font. The SIL Open Font License allows embedding.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `FontAtlas` (`engine/include/aura/Core/AuraFont/`) loads the font and rasterizes glyphs.
+//!
 //! Tools
 //! - TrueType by Andrew Kelley (pure Zig, declares 0.17): loading, kerning and bitmaps, with no C code. Best start.
 //!   https://codeberg.org/andrewrk/TrueType

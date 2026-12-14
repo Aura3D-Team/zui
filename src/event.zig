@@ -13,6 +13,10 @@
 //! - Never build text from key events. Only `text` and `composition` are correct for all languages.
 //! - Handle `cancelled`: the system can take a touch away in the middle of a gesture.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Event.h`: `PointerEvent`, `WheelEvent`, `KeyEvent`, `TextEvent`, `Shortcut`. Key
+//!   codes come from libwma (`wma::Key`), which ties AuraUI to that library; a zui-owned key enum avoids it.
+//!
 //! Links
 //! - UI Events, the model browsers use: https://www.w3.org/TR/uievents/
 //! - Pointer Events: https://www.w3.org/TR/pointerevents3/

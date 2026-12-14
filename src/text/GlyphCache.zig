@@ -20,6 +20,10 @@
 //! - Glyphs are coverage, not color. The texture format is `r8_unorm`, never sRGB.
 //! - Avoid LCD sub-pixel rendering. It fails on rotated screens, OLED panels and transparent layers.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `FontAtlas` pages are `Coverage8` textures (one byte a texel), uploaded when a new glyph lands
+//!   (`DrawListRenderer::_syncPages`). Upload only the changed rectangle.
+//!
 //! Tools
 //! - TrueType: `glyphBitmap` gives the pixels. FreeType gives better small text, through hinting.
 //! - std: `std.AutoHashMapUnmanaged(Key, Slot)`.

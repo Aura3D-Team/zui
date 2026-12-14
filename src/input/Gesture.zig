@@ -9,6 +9,9 @@
 //! Watch out
 //! - Time comes from the event, never from a clock inside this file. Tests can then replay a recorded gesture.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Inside `UIRoot` and `ScrollView` in C++ (fling uses `ScrollPhysics`).
+//!
 //! Links
 //! - Pointer Events: https://www.w3.org/TR/pointerevents3/
 //! - Gesture arena, a good model for conflicts: https://docs.flutter.dev/ui/interactivity/gestures

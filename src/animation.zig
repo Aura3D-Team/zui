@@ -11,6 +11,9 @@
 //! - Clamp a very large delta, for example after the laptop wakes up.
 //! - Respect the system's "reduce motion" setting with a theme flag that makes every duration zero.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Animation.h`: `Tween` only. Springs are new.
+//!
 //! Tools
 //! - std: `std.math.lerp`.
 //!

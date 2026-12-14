@@ -12,5 +12,9 @@
 //!   compare before emitting. Floats with rounding can break this, so test it.
 //! - For strings, the property owns a copy. Say so in the doc comment.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Core/Property.h`: `Property<T>` with `bindFrom(source, transform)`, which returns a
+//!   `ScopedConnection`. The binding ends when either side does.
+//!
 //! Tools
 //! - std: `std.meta.eql` compares most types. Slices need `std.mem.eql`.

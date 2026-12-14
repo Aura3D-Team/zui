@@ -16,6 +16,9 @@
 //!   as `.auto`.
 //! - A percentage of an `.auto` parent is also undefined. Choose a rule, write it here, and test it.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Layout/Layout.h`: `Length`, `LayoutSpec`, `Constraints`, `GridCell`.
+//!
 //! Tools
 //! - std: `std.math.inf(f32)`.
 //!

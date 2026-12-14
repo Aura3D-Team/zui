@@ -13,6 +13,9 @@
 //!   both.
 //! - "Break at spaces" is wrong for Chinese, Japanese and Thai.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `engine/include/aura/UI/Text/Utf8.h`: code points only.
+//!
 //! Tools
 //! - std: `std.unicode.Utf8View` to decode, `std.unicode.utf8ValidateSlice` at the border.
 //! - uucode (MIT, Zig 0.17): graphemes, and Unicode tables chosen at build time. https://github.com/jacobsandlund/uucode

@@ -6,5 +6,8 @@
 //!
 //! Write this second, after `Label`. It defines how every control handles hover, press, focus and disabled, so share that code.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `Button` (on `Control`) in `engine/include/aura/UI/Widgets/Controls.h`.
+//!
 //! Links
 //! - Keyboard and role: https://www.w3.org/WAI/ARIA/apg/patterns/button/

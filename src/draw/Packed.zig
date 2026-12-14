@@ -13,6 +13,15 @@
 //!   comment when it is stable.
 //! - Keep the order. Transparent things must be drawn back to front, so do not sort by texture.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Aura3D 0.13 packs into `gfx::Quad` (24 bytes: f32 position, f16 size, sRGB8 colour, four u16 UVs) and draws with
+//!   `drawQuads`, one call per texture run, against 168 bytes a quad through `drawBatch`. Clipping is done on the CPU
+//!   by shrinking the quad and its UVs.
+//! - f16 sizes are exact only up to 2048, so a quad larger than 2048 device pixels goes out as two (`kMaxExactSize` in
+//!   `engine/src/UI/Backend/DrawListRenderer.cpp`).
+//! - The UI builds its quads into its own vector and `drawQuads` copies them, because the retained tree is reused
+//!   across frames. A one-shot UI could write straight into `allocateQuads` and skip the copy.
+//!
 //! Tools
 //! - std: `@offsetOf` and `@sizeOf` in a comptime block.
 //!
