@@ -1,7 +1,7 @@
 //! The layer above everything: menus, dropdown lists, tooltips and dialogs.
 //!
-//! One problem, solved once: place something next to an anchor, draw it on top, give it input first, and close it on a click
-//! elsewhere. Every popup widget uses this file.
+//! One problem, solved once: place something next to an anchor, draw it on top, give it input first, and close it on a
+//! click elsewhere. Every popup widget uses this file.
 //!
 //! Design
 //! - `open(widget, .{ .anchor = rect, .placement = .below, .modal = false }) -> Id` and `close(id)`.

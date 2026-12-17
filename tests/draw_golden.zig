@@ -12,5 +12,5 @@
 //!
 //! Tools
 //! - std: `std.testing.expectEqualStrings` shows the difference, `@embedFile` loads the saved text.
-//! - z2d (MPL-2.0, pure Zig, declares 0.17): a 2D rasterizer for the pixel version. As a test-only dependency, its license does
-//!   not affect zui. https://github.com/vancluever/z2d
+//! - z2d (MPL-2.0, pure Zig, declares 0.17): a 2D rasterizer for the pixel version. As a test-only dependency, its
+//!   license does not affect zui. https://github.com/vancluever/z2d

@@ -10,8 +10,8 @@
 //! - Ship one good default font with `@embedFile`, so the first label works without any setup.
 //!
 //! Watch out
-//! - Fonts are complex, untrusted files. The TrueType package below states that it does not support untrusted fonts. For files
-//!   from users, use FreeType or HarfBuzz.
+//! - Fonts are complex, untrusted files. The TrueType package below states that it does not support untrusted fonts.
+//!   For files from users, use FreeType or HarfBuzz.
 //! - Check the license before shipping a font. The SIL Open Font License allows embedding.
 //!
 //! In Aura3D (C++ 0.13)

@@ -2,8 +2,8 @@
 //!
 //! - The app gives `count` and `bind(index, row)`. Rows that leave the view are reused for the ones that enter.
 //! - Fixed row height first. `first = offset / height`, and everything is simple.
-//! - Variable height later: keep measured heights and an estimate for the rest. Correct the offset when an estimate was wrong,
-//!   so nothing jumps.
+//! - Variable height later: keep measured heights and an estimate for the rest. Correct the offset when an estimate was
+//!   wrong, so nothing jumps.
 //!
 //! Watch out
 //! - State such as focus and selection belongs to the index, not to the row widget, because rows are reused.

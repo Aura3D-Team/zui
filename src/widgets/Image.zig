@@ -8,7 +8,8 @@
 //! - `Image` in `engine/include/aura/UI/Widgets/Basic.h`.
 //!
 //! Tools
-//! - zigimg (MIT, pure Zig, declares 0.17) decodes PNG, JPEG and others, on the app's side. https://github.com/zigimg/zigimg
+//! - zigimg (MIT, pure Zig, declares 0.17) decodes PNG, JPEG and others, on the app's side.
+//!   https://github.com/zigimg/zigimg
 //!
 //! Links
 //! - The meaning of each fit mode: https://www.w3.org/TR/css-images-3/#the-object-fit

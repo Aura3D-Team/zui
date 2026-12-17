@@ -8,5 +8,5 @@
 //! - `tests/test_aui_layout.cpp`.
 //!
 //! Tools
-//! - std: `std.testing.expectApproxEqAbs`. `std.testing.fuzz`: random trees must never place a child outside its parent unless it
-//!   overflows on purpose.
+//! - std: `std.testing.expectApproxEqAbs`. `std.testing.fuzz`: random trees must never place a child outside its parent
+//!   unless it overflows on purpose.

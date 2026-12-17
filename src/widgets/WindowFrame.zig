@@ -1,7 +1,7 @@
 //! Title bar and buttons, for windows that draw their own frame.
 //!
-//! - zui draws and reports. The app performs the actions, so this widget has signals: `minimize`, `maximize`, `close`, `drag_begin`,
-//!   `resize_begin(edge)`.
+//! - zui draws and reports. The app performs the actions, so this widget has signals: `minimize`, `maximize`, `close`,
+//!   `drag_begin`, `resize_begin(edge)`.
 //! - Needed on Wayland desktops that give no decoration, such as GNOME, and for apps with a custom look.
 //!
 //! Watch out

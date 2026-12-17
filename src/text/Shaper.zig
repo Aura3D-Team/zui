@@ -1,7 +1,7 @@
 //! Turns a string into positioned glyphs. An interface with two implementations.
 //!
-//! Interface: `shape(text, font, size, direction, script) -> []Glyph`, where a glyph has an id, an advance, an offset and a
-//! `cluster`: the byte where it came from. Carets and selections depend on `cluster`.
+//! Interface: `shape(text, font, size, direction, script) -> []Glyph`, where a glyph has an id, an advance, an offset
+//! and a `cluster`: the byte where it came from. Carets and selections depend on `cluster`.
 //!
 //! Implementations
 //! 1. `Simple`: one character, one glyph, plus kerning. Correct for English and most European languages.

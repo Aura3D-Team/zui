@@ -5,7 +5,8 @@
 //! 2. `.auto` tracks take the largest child that sits in that track alone.
 //! 3. Children that span several tracks add what is still missing, spread over the `.auto` ones.
 //! 4. `.fill` tracks share the rest by weight.
-//! 5. Do columns first, then measure the children again with their final width, then do rows. Text that wraps needs this
+//! 5. Do columns first, then measure the children again with their final width, then do rows. Text that wraps needs
+//! this
 //!    order.
 //!
 //! Design: pure functions on slices, like `flex.zig`.

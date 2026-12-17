@@ -7,8 +7,8 @@
 //!
 //! Questions it answers
 //! - `hitTest(point) -> byte`: where did the user click?
-//! - `caret(byte, affinity) -> Rect`: where is the caret? `affinity` chooses between the end of one line and the start of the
-//!   next, which are the same byte.
+//! - `caret(byte, affinity) -> Rect`: where is the caret? `affinity` chooses between the end of one line and the start
+//!   of the next, which are the same byte.
 //! - `selectionRects(from, to)`: what to highlight.
 //!
 //! Design

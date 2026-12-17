@@ -2,14 +2,15 @@
 //!
 //! Contents
 //! - The text, the selection (anchor + caret) and the affinity.
-//! - Operations: insert, delete backward and forward, move by grapheme, word, line, or to the start and end. Each can extend
-//!   the selection.
+//! - Operations: insert, delete backward and forward, move by grapheme, word, line, or to the start and end. Each can
+//!   extend the selection.
 //! - Undo and redo. Typing a word is one step: group edits until the user pauses, moves the caret or types a space.
 //! - Composition: temporary text from the input method, drawn underlined. It enters the undo list only when committed.
 //!
 //! Design
 //! - Start with `std.ArrayList(u8)`. It is fast enough for form fields and for documents up to a few hundred kilobytes.
-//! - A code editor needs a piece table or a rope. Keep the interface in terms of byte ranges, so the storage can change later.
+//! - A code editor needs a piece table or a rope. Keep the interface in terms of byte ranges, so the storage can change
+//!   later.
 //!
 //! Watch out
 //! - Every position is a byte offset on a grapheme border. Assert it in debug builds.
