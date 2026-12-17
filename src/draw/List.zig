@@ -15,8 +15,10 @@ instances: std.ArrayList(Instance) = .empty,
 scale: f32 = 1,
 /// Nothing outside is drawn. `clipTo` narrows it.
 clip: Rect = .{},
+/// Grows with every `begin`: a renderer that kept the last instances on the GPU knows whether they are still right.
+version: u64 = 0,
 
-/// One rectangle, in device pixels. A contract with the shader that draws it.
+/// One rectangle, in device pixels. A contract with the shaders that draw it: change it on purpose.
 pub const Instance = extern struct {
     /// left, top, right, bottom
     rect: [4]f32,
@@ -28,6 +30,12 @@ pub const Instance = extern struct {
     radii: [4]f16,
     /// The border lies inside the rectangle.
     border_width: f32,
+    /// Keeps the size at 64 bytes, as WGSL lays out an array of it. Text will need it.
+    unused: u32 = 0,
+
+    comptime {
+        std.debug.assert(@sizeOf(Instance) == 64);
+    }
 };
 
 pub const Look = struct {
@@ -49,6 +57,7 @@ pub fn deinit(self: *List) void {
 /// Empties the list. `surface` is all there is to draw on.
 pub fn begin(self: *List, surface: Rect, scale: f32) void {
     self.instances.clearRetainingCapacity();
+    self.version += 1;
     self.scale = scale;
     self.clip = surface;
 }
