@@ -15,6 +15,9 @@
 //! - Every position is a byte offset on a grapheme border. Assert it in debug builds.
 //! - Remove line breaks when pasting into a single-line field, and validate the UTF-8.
 //!
+//! In Aura3D (C++ 0.13)
+//! - Inside `TextField` in `engine/include/aura/UI/Widgets/Controls.h`.
+//!
 //! Tools
 //! - std: `std.ArrayList.replaceRange` does insert and delete in one call. `std.testing.fuzz`: random edits, then undo
 //!   everything, and compare with the start.

@@ -13,6 +13,10 @@
 //! - One character is not one glyph. Never compute positions by counting characters.
 //! - Shaping is slow. Cache results by (text, font, size) and shape again only when the text changes.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `ITextShaper` with one implementation, `AtlasTextShaper`: no complex shaping. The interface is what lets the UI
+//!   tests run with a fixed fake shaper.
+//!
 //! Tools
 //! - harfbuzz (Zig package by allyourcodebase). https://github.com/allyourcodebase/harfbuzz
 //! - zg has a `Scripts` module for splitting runs.

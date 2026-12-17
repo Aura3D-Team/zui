@@ -9,5 +9,8 @@
 //! - With nested scroll views, the inner one scrolls first and passes the rest on when it reaches its end.
 //! - A touchpad already sends smooth pixel steps. Add smoothing only to a wheel that sends lines.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `ScrollView` in `engine/include/aura/UI/Widgets/Layouts.h`.
+//!
 //! Links
 //! - Passing scroll on: https://www.w3.org/TR/css-overscroll-1/

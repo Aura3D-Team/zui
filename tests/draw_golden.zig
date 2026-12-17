@@ -6,6 +6,10 @@
 //!
 //! Later, for real pixels: a small CPU renderer that draws the list into an image.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `tests/test_aui_paint.cpp` and `tests/test_aui_raster.cpp`: painting into `tests/StubRenderer.h` and comparing
+//!   pixels. A text form of the draw list, as planned here, makes failures readable in a diff.
+//!
 //! Tools
 //! - std: `std.testing.expectEqualStrings` shows the difference, `@embedFile` loads the saved text.
 //! - z2d (MPL-2.0, pure Zig, declares 0.17): a 2D rasterizer for the pixel version. As a test-only dependency, its license does

@@ -19,5 +19,8 @@
 //! Watch out
 //! - Spaces at a line end do not count for its width, but the caret can still stand on them.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `ShapedText` and `ShapedLine` in `engine/include/aura/UI/Text/TextEngine.h`.
+//!
 //! Links
 //! - CSS Text, the rules for wrapping and alignment: https://www.w3.org/TR/css-text-3/

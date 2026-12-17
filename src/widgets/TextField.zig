@@ -10,6 +10,9 @@
 //! Watch out
 //! - A password field must not copy to the clipboard, and must not give its content to accessibility.
 //!
+//! In Aura3D (C++ 0.13)
+//! - `TextField` in `engine/include/aura/UI/Widgets/Controls.h`.
+//!
 //! Links
 //! - Keyboard behavior: https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
 //! - Role and states: https://www.w3.org/TR/wai-aria-1.2/#textbox
