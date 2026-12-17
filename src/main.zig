@@ -1,6 +1,43 @@
-//! Scratch executable (`zig build run`): builds a small interface and prints its draw list. No window, no GPU.
-//!
-//! Good contents, in order
-//! 1. A column with a label and a button. Print each widget's rectangle.
-//! 2. Feed it fake pointer events and print the button's `clicked` signal.
-//! 3. Print the draw list as text. The golden tests use the same output.
+//! Tries the library without a window: builds a small interface, clicks on it, and prints what it would draw.
+
+const std = @import("std");
+const zui = @import("zui");
+
+const App = struct {
+    clicks: u32 = 0,
+
+    fn click(app: *App) void {
+        app.clicks += 1;
+    }
+};
+
+pub fn main(init: std.process.Init) !void {
+    var buffer: [1024]u8 = undefined;
+    var stdout = std.Io.File.stdout().writer(init.io, &buffer);
+    const out = &stdout.interface;
+
+    var ui: zui.Ui = .init(init.gpa, .{});
+    defer ui.deinit();
+    const panel = try ui.setContent(zui.widgets.Box, .{ .gap = 4, .part = .panel });
+    panel.widget.layout().padding = .all(8);
+    const row = try panel.widget.add(zui.widgets.Box, .{ .axis = .horizontal, .gap = 4 });
+    const left = try row.widget.add(zui.widgets.Button, .{ .name = "Left" });
+    const right = try row.widget.add(zui.widgets.Button, .{ .name = "Right" });
+    left.widget.layout().width = .{ .fill = 1 };
+    right.widget.layout().width = .{ .fill = 2 };
+
+    var app: App = .{};
+    _ = try right.clicked.connect(&app, App.click);
+
+    // What a window library would report, turned into zui's own events.
+    ui.resize(320, 240, 1);
+    const at: zui.event.Pointer = .{ .position = .{ .x = 200, .y = 20 }, .time_ns = 0 };
+    for ([_]zui.Event{
+        .{ .pointer_move = at }, .{ .pointer_down = at }, .{ .pointer_up = at },
+    }) |event| _ = try ui.handle(event);
+    try ui.update(1);
+
+    try out.print("right clicked {d} time(s), cursor: {t}\n", .{ app.clicks, ui.output().cursor });
+    for ((try ui.paint()).instances.items) |instance| try out.print("{any}\n", .{instance.rect});
+    try out.flush();
+}

@@ -1,24 +1,61 @@
-//! The algorithm behind `Row` and `Column`: children along one axis.
-//!
-//! Steps
-//! 1. Measure every child that is not `.fill`.
-//! 2. Leftover = available space - their sizes - the gaps.
-//! 3. Share the leftover between the `.fill` children by weight.
-//! 4. When a child hits its min or max, fix it there and share again with the rest. Repeat until nothing changes.
-//! 5. Place the children, and align each on the other axis.
-//!
-//! Design
-//! - Pure functions on slices of numbers: sizes in, positions out. No `Widget` import, so tests are tables of numbers.
-//! - Write it once for "main" and "cross" axis. Row and column only swap x and y.
-//!
-//! Watch out
-//! - Step 4 is the part that simple versions skip. Without it, children overflow.
-//!
-//! Tools
-//! - clay (zlib, C) and its Zig bindings: a complete and fast layout in one header. Read how it distributes space.
-//!   https://github.com/nicbarker/clay
-//! - taffy (MIT, Rust): flexbox and grid with thousands of test cases made from browsers.
-//!   https://github.com/DioxusLabs/taffy
-//!
-//! Links
-//! - The flexbox algorithm, step by step: https://www.w3.org/TR/css-flexbox-1/#layout-algorithm
+//! How a row or a column shares its length between children. Numbers in, numbers out: it knows no widgets.
+
+const std = @import("std");
+
+pub const Item = struct {
+    /// What the content needs.
+    base: f32 = 0,
+    /// The share of what is left over. 0 stays at `base`.
+    weight: f32 = 0,
+    min: f32 = 0,
+    max: f32 = std.math.inf(f32),
+    /// The answer, from `distribute`.
+    length: f32 = 0,
+    is_settled: bool = false,
+};
+
+/// Sets every `length`. The gaps are already taken out of `available`. An item that its share would push past `min` or
+/// `max` stays there, and the others share the rest again:
+/// https://www.w3.org/TR/css-flexbox-1/#resolve-flexible-lengths
+pub fn distribute(items: []Item, available: f32) void {
+    var left = available;
+    var weight: f32 = 0;
+    for (items) |*item| {
+        item.is_settled = item.weight <= 0;
+        if (item.is_settled) {
+            item.length = item.base;
+            left -= item.base;
+        } else weight += item.weight;
+    }
+
+    while (weight > 0) {
+        const share = @max(0, left) / weight;
+        // When the corrections add up to more space, only those at `min` may settle now, and the other way around.
+        var correction: f32 = 0;
+        for (items) |*item| if (!item.is_settled) {
+            item.length = @max(item.min, @min(item.max, share * item.weight));
+            correction += item.length - share * item.weight;
+        };
+        var has_settled = false;
+        for (items) |*item| if (!item.is_settled) {
+            const change = item.length - share * item.weight;
+            if (change == 0 or change * correction < 0) continue;
+            item.is_settled = true;
+            has_settled = true;
+            left -= item.length;
+            weight -= item.weight;
+        };
+        if (!has_settled) return;
+    }
+}
+
+/// All of them together, with a gap between each two.
+pub fn total(items: []const Item, comptime field: enum { base, length }, gap: f32) f32 {
+    var sum: f32 = gaps(items.len, gap);
+    for (items) |item| sum += @field(item, @tagName(field));
+    return sum;
+}
+
+pub fn gaps(count: usize, gap: f32) f32 {
+    return gap * @as(f32, @floatFromInt(count -| 1));
+}

@@ -1,20 +1,37 @@
-//! Values that change over time: tweens, easing curves and springs.
-//!
-//! Design
-//! - `Tween`: from, to, duration, easing. For fades and simple moves.
-//! - `Spring`: position, velocity, stiffness, damping. Best for anything the user can interrupt: a new target keeps the
-//!   current speed, so the motion never jumps.
-//! - `Ui` owns the list of running animations and steps them in `update`. While the list is empty, the app may sleep.
-//!
-//! Watch out
-//! - Use the delta time, never "per frame" amounts. Screens run at 60, 120 or 240 Hz.
-//! - Clamp a very large delta, for example after the laptop wakes up.
-//! - Respect the system's "reduce motion" setting with a theme flag that makes every duration zero.
-//!
-//! Tools
-//! - std: `std.math.lerp`.
-//!
-//! Links
-//! - Easing curves: https://www.w3.org/TR/css-easing-2/
-//! - Spring math, exact and independent of frame rate: https://www.ryanjuckett.com/damped-springs/
-//! - Reduced motion: https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion
+//! Values that move over time.
+
+const std = @import("std");
+
+/// Goes from one value to another in a fixed time, fast at first. A new target in the middle starts from where it is.
+pub const Transition = struct {
+    value: f32 = 0,
+    from: f32 = 0,
+    target: f32 = 0,
+    elapsed: f32 = 0,
+    /// 0 while it stands still.
+    duration: f32 = 0,
+
+    /// With 0 seconds it is there at once.
+    pub fn start(self: *Transition, target: f32, seconds: f32) void {
+        if (target == self.target and self.isRunning()) return;
+        self.* = .{ .value = self.value, .from = self.value, .target = target, .duration = seconds };
+        if (seconds <= 0) self.* = .{ .value = target, .target = target };
+    }
+
+    /// Whether it still has to move after this.
+    pub fn tick(self: *Transition, delta_seconds: f32) bool {
+        if (!self.isRunning()) return false;
+        self.elapsed += delta_seconds;
+        if (self.elapsed >= self.duration) {
+            self.* = .{ .value = self.target, .target = self.target };
+            return false;
+        }
+        const left = 1 - self.elapsed / self.duration;
+        self.value = std.math.lerp(self.target, self.from, left * left * left);
+        return true;
+    }
+
+    pub fn isRunning(self: *const Transition) bool {
+        return self.duration > 0;
+    }
+};

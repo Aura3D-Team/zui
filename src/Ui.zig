@@ -1,26 +1,290 @@
-//! One interface: owns the widget tree, receives input, and produces a draw list. The app talks mostly to this type.
+//! One interface: owns the widgets, takes the input, and says what to draw. It opens no window and draws nothing.
 //!
-//! zui is a retained toolkit. The tree is built once and then changed through properties and signals. Only what changed is
-//! measured, recorded and drawn again, so an idle interface costs nothing.
+//! ```zig
+//! var ui: zui.Ui = .init(allocator, .{});
+//! defer ui.deinit();
+//! const column = try ui.setContent(zui.widgets.Box, .{ .axis = .vertical });
+//! const button = try column.widget.add(zui.widgets.Button, .{});
+//! _ = try button.clicked.connect(&app, App.launch);
 //!
-//! Holds: the allocator, the root widget, the overlay layer, focus, hover and pointer capture, running animations, the
-//! theme, the shaper, the `Host`, and three dirty flags: layout, paint, hover.
+//! // Each frame:
+//! ui.resize(width, height, scale);
+//! for (events) |event| if (!try ui.handle(event)) app.handle(event);
+//! try ui.update(delta_seconds);
+//! window.setCursor(ui.output().cursor);
+//! if (ui.needsDraw()) draw((try ui.paint()).instances.items);
+//! ```
 //!
-//! Frame flow
-//! 1. `event(e)`: pointer, wheel, key and text events from the app.
-//! 2. `update(delta_seconds)`: animations, then layout if it is dirty.
-//! 3. `needsDraw()`: false means the app skips the frame and can sleep until the next event.
-//! 4. `paint() -> *const draw.List`: records again only when something changed.
-//!
-//! Rules
-//! - No window, no renderer, no clock. Time and events arrive as arguments, so tests can control all of them.
-//! - One tree belongs to one thread.
-//! - Sizes are logical pixels. The scale factor is applied once, when the draw list is turned into GPU data.
-//!
-//! Tools
-//! - std: `std.heap.ArenaAllocator` for data that lives one frame, reset with `.retain_capacity`.
-//! - dvui (MIT, Zig 0.17): the most used Zig interface library. It is immediate mode, the other school. Worth reading for
-//!   its backends and text handling. https://github.com/david-vanderson/dvui
-//!
-//! Links
-//! - Retained and immediate mode compared: https://en.wikipedia.org/wiki/Retained_mode
+//! Widgets point to it, so it must not move once it has content. One interface belongs to one thread.
+
+const Ui = @This();
+
+const std = @import("std");
+const draw = @import("draw.zig");
+const event_types = @import("event.zig");
+const geometry = @import("geometry.zig");
+const input = @import("input.zig");
+const signal = @import("signal.zig");
+const Theme = @import("Theme.zig");
+const Widget = @import("Widget.zig");
+const Error = Widget.Error;
+
+allocator: std.mem.Allocator,
+/// Change it through `setTheme`.
+theme: Theme,
+content: ?*Widget = null,
+list: draw.List,
+
+/// In logical pixels.
+size: geometry.Size = .{},
+/// Device pixels per logical pixel.
+scale: f32 = 1,
+
+pointer: input.Pointer = .{},
+focus: input.Focus = .{},
+shortcuts: std.ArrayList(BoundShortcut) = .empty,
+
+ticking: std.DoublyLinkedList = .{},
+/// The one that `update` ticks next. `stopTicking` moves it on, so a tick may end any other.
+next_tick: ?*std.DoublyLinkedList.Node = null,
+/// Removed widgets, linked by `Widget.next`.
+trash: ?*Widget = null,
+
+needs_layout: bool = true,
+needs_hover: bool = false,
+needs_paint: bool = true,
+/// A widget may be on the stack, so nothing is freed.
+is_busy: bool = false,
+
+const BoundShortcut = struct { shortcut: input.Shortcut, listener: signal.Listener(void) };
+
+pub const Options = struct {
+    theme: Theme = .init(.dark),
+};
+
+/// What the window should do, as of the last `update`. Nothing here is urgent: compare it with the last one and pass on
+/// what changed.
+pub const Output = struct {
+    cursor: event_types.Cursor,
+    /// Where text is being typed, in pixels of the surface. The system's text input should be on there, and off while
+    /// this is null. On a phone that is the keyboard on the screen.
+    text_input: ?geometry.Rect,
+};
+
+pub fn init(allocator: std.mem.Allocator, options: Options) Ui {
+    return .{ .allocator = allocator, .theme = options.theme, .list = .init(allocator) };
+}
+
+pub fn deinit(self: *Ui) void {
+    if (self.content) |content| content.remove();
+    self.emptyTrash();
+    self.shortcuts.deinit(self.allocator);
+    self.list.deinit();
+}
+
+/// Makes the widget that fills the surface, in place of the one before.
+pub fn setContent(self: *Ui, comptime W: type, options: W.Options) Error!*W {
+    const new = try self.create(W, options);
+    if (self.content) |old| old.remove();
+    self.content = &new.widget;
+    self.needs_layout = true;
+    return new;
+}
+
+pub fn setTheme(self: *Ui, theme: Theme) void {
+    self.theme = theme;
+    self.needs_layout = true;
+}
+
+/// Runs `callback` when the widget with the focus has no use for the keys itself.
+pub fn addShortcut(
+    self: *Ui,
+    shortcut: input.Shortcut,
+    context: anytype,
+    comptime callback: signal.Listener(void).Callback(@TypeOf(context)),
+) Error!void {
+    try self.shortcuts.append(self.allocator, .{ .shortcut = shortcut, .listener = .init(context, callback) });
+}
+
+// The frame
+
+/// The size of the surface in pixels, and how many of them a logical pixel is: the display's scale, times the zoom if
+/// the app has one. Call it on every window event or every frame: without a change it is free.
+pub fn resize(self: *Ui, width: u32, height: u32, scale: f32) void {
+    std.debug.assert(scale > 0);
+    const pixels: geometry.Size = .{ .width = @floatFromInt(width), .height = @floatFromInt(height) };
+    const size = pixels.scale(1 / scale);
+    if (std.meta.eql(size, self.size) and scale == self.scale) return;
+    self.size = size;
+    self.scale = scale;
+    self.needs_layout = true;
+}
+
+/// Takes one event. False when the interface had no use for it, so that it belongs to the app.
+pub fn handle(self: *Ui, event: event_types.Event) Error!bool {
+    // What the pointer is over depends on it.
+    if (self.needs_layout) try self.arrange();
+    const root = self.content orelse return false;
+    std.debug.assert(!self.is_busy);
+    self.is_busy = true;
+    defer self.is_busy = false;
+
+    switch (event) {
+        .pointer_move => |at| return self.pointer.move(root, self.toLogical(at)),
+        .pointer_down => |at| {
+            const focused = self.focus.widget;
+            const is_used = self.pointer.down(root, self.toLogical(at));
+            // A press elsewhere ends typing, unless it moved the focus itself.
+            if (focused) |widget| if (self.focus.widget == widget and !widget.contains(self.pointer.press.target))
+                self.focus.set(null, .pointer);
+            return is_used;
+        },
+        .pointer_up => |at| return self.pointer.up(root, self.toLogical(at)),
+        .pointer_cancel, .focus_lost => {
+            self.pointer.cancel();
+            return false;
+        },
+        .pointer_leave => {
+            self.pointer.leave();
+            return false;
+        },
+        .wheel => |at| {
+            const widget = input.hit_test.pick(root, at.position.scale(1 / self.scale)) orelse return false;
+            return widget.bubble(.{ .wheel = self.toLogical(at) });
+        },
+        .key_down => |press| {
+            if (self.focus.widget) |widget| if (widget.bubble(.{ .key_down = press })) return true;
+            for (self.shortcuts.items) |bound| if (bound.shortcut.matches(press)) {
+                bound.listener.call({});
+                return true;
+            };
+            if (press.key != .tab or self.content != root) return false;
+            return self.focus.move(root, if (press.modifiers.shift) .previous else .next);
+        },
+        .key_up => |press| return if (self.focus.widget) |widget| widget.bubble(.{ .key_up = press }) else false,
+        .text => |text| return if (self.focus.widget) |widget| widget.bubble(.{ .text = text }) else false,
+    }
+}
+
+/// Moves animations on, brings the layout up to date and frees removed widgets. Once a frame, after the events, and not
+/// from a callback.
+pub fn update(self: *Ui, delta_seconds: f32) Error!void {
+    std.debug.assert(!self.is_busy);
+    self.emptyTrash();
+    {
+        self.is_busy = true;
+        defer self.is_busy = false;
+        self.next_tick = self.ticking.first;
+        while (self.next_tick) |node| {
+            self.next_tick = node.next;
+            const widget: *Widget = @fieldParentPtr("animation", node);
+            if (!widget.vtable.tick(widget, delta_seconds)) self.stopTicking(widget);
+        }
+    }
+    if (self.needs_layout) try self.arrange();
+    if (self.needs_hover) {
+        self.needs_hover = false;
+        if (self.content) |root| self.pointer.refresh(root);
+    }
+}
+
+pub fn output(self: *const Ui) Output {
+    const cursor = cursor: {
+        var node = self.pointer.captured orelse self.pointer.hovered;
+        while (node) |widget| : (node = widget.parent) {
+            if (widget.cursor != .default) break :cursor if (widget.isActive()) widget.cursor else .default;
+        }
+        break :cursor .default;
+    };
+    const caret = if (self.focus.widget) |widget| widget.caret else null;
+    return .{ .cursor = cursor, .text_input = if (caret) |rect| rect.scale(self.scale) else null };
+}
+
+/// False when the last picture is still right. The app can then skip the frame, and sleep until the next event.
+pub fn needsDraw(self: *const Ui) bool {
+    return self.needs_paint or self.needs_layout or self.ticking.first != null;
+}
+
+/// What to draw. Only painted again when something changed, so it is cheap to call every frame. Valid until the next
+/// call.
+pub fn paint(self: *Ui) Error!*const draw.List {
+    if (self.needs_layout) try self.arrange();
+    if (self.needs_paint) {
+        self.list.begin(self.surface(), self.scale);
+        if (self.content) |content| try content.paintTree(&self.list);
+        self.needs_paint = false;
+    }
+    return &self.list;
+}
+
+// For widgets
+
+/// Makes a widget that is in no tree yet. `Widget.add` and `setContent` put it there.
+pub fn create(self: *Ui, comptime W: type, options: W.Options) Error!*W {
+    const widget = try self.allocator.create(W);
+    errdefer self.allocator.destroy(widget);
+    try widget.init(self, options);
+    return widget;
+}
+
+/// Focus, hover and press leave `subtree`, because it goes away, hides or is disabled.
+pub fn letGo(self: *Ui, subtree: *Widget) void {
+    self.pointer.letGo(subtree);
+    if (subtree.contains(self.focus.widget)) self.focus.set(null, .program);
+    self.needs_hover = true;
+}
+
+/// Frees `subtree` later, when no callback can be using it.
+pub fn throwAway(self: *Ui, subtree: *Widget) void {
+    self.stopTree(subtree);
+    subtree.next = self.trash;
+    self.trash = subtree;
+    self.needs_layout = true;
+}
+
+pub fn startTicking(self: *Ui, widget: *Widget) void {
+    if (widget.is_animating) return;
+    widget.is_animating = true;
+    // In front, where a running `update` has already been.
+    self.ticking.prepend(&widget.animation);
+}
+
+fn stopTicking(self: *Ui, widget: *Widget) void {
+    if (!widget.is_animating) return;
+    widget.is_animating = false;
+    if (self.next_tick == &widget.animation) self.next_tick = widget.animation.next;
+    self.ticking.remove(&widget.animation);
+}
+
+fn stopTree(self: *Ui, widget: *Widget) void {
+    self.stopTicking(widget);
+    var node = widget.first_child;
+    while (node) |child| : (node = child.next) self.stopTree(child);
+}
+
+fn emptyTrash(self: *Ui) void {
+    while (self.trash) |widget| {
+        self.trash = widget.next;
+        widget.destroy(self.allocator);
+    }
+}
+
+fn arrange(self: *Ui) Error!void {
+    if (self.content) |content| {
+        _ = try content.measureIn(self.size);
+        try content.arrangeIn(self.surface());
+    }
+    self.needs_layout = false;
+    self.needs_hover = true;
+    self.needs_paint = true;
+}
+
+fn surface(self: *const Ui) geometry.Rect {
+    return .fromSize(.{}, self.size);
+}
+
+fn toLogical(self: *const Ui, at: anytype) @TypeOf(at) {
+    var logical = at;
+    logical.position = at.position.scale(1 / self.scale);
+    return logical;
+}

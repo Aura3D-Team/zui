@@ -5,7 +5,7 @@
 //! - Mouse: click, double click for a word, triple click for a line, drag to select, and scroll at the edges.
 //! - Keys: the usual moves and edits, clipboard, undo and redo.
 //! - The caret blinks, stays solid while typing, and stops blinking after a while so the app can sleep.
-//! - Tell `Host.setTextInput` where the caret is, on every move.
+//! - Set `Widget.caret` on every move. It turns on the text input of the system and tells it where to open.
 //!
 //! Watch out
 //! - A password field must not copy to the clipboard, and must not give its content to accessibility.

@@ -1,4 +1,5 @@
-//! Turns raw pointer events into meaning: click, double click, long press, drag and fling.
+//! Turns raw pointer events into meaning: long press, drag and fling. Not written yet: `ScrollView` needs it first.
+//! Clicks are done: `Control` tells a click from a press, and `Pointer` counts double clicks.
 //!
 //! Design
 //! - A small state machine per pointer: idle -> pressed -> dragging or clicked.
