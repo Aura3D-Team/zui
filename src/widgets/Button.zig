@@ -1,21 +1,25 @@
-//! Runs an action. Holds any children, laid over each other.
+//! Runs an action. Shows its text, or any children laid over each other.
 
 const Button = @This();
 
 const draw = @import("../draw.zig");
 const geometry = @import("../geometry.zig");
 const Control = @import("Control.zig");
+const Label = @import("Label.zig");
 const Signal = @import("../signal.zig").Signal;
 const Ui = @import("../Ui.zig");
 const Widget = @import("../Widget.zig");
 
 widget: Widget,
 control: Control = .{},
+label: ?*Label = null,
 /// The pointer was pressed and released on it, or Enter or Space was pressed while it had the focus.
 clicked: Signal(void),
 
+/// What it starts with.
 pub const Options = struct {
-    /// What a screen reader says. Not copied.
+    text: []const u8 = "",
+    /// What a screen reader says when there is no text. Not copied.
     name: []const u8 = "",
 };
 
@@ -25,6 +29,15 @@ pub fn init(self: *Button, ui: *Ui, options: Options) Widget.Error!void {
     self.widget.role = .button;
     self.widget.name = options.name;
     Control.prepare(&self.widget);
+    if (options.text.len > 0) try self.setText(options.text);
+}
+
+/// Copies `text`.
+pub fn setText(self: *Button, text: []const u8) Widget.Error!void {
+    const label = self.label orelse try self.widget.add(Label, .{ .alignment = .center });
+    self.label = label;
+    try label.setText(text);
+    self.widget.name = label.text;
 }
 
 pub fn deinit(self: *Button) void {
@@ -32,17 +45,11 @@ pub fn deinit(self: *Button) void {
 }
 
 pub fn insets(self: *const Button) geometry.Thickness {
-    var around = self.widget.spec.padding;
-    const padding = self.widget.resolvedStyle().padding;
-    around.left += padding;
-    around.right += padding;
-    return around;
+    return Control.insets(&self.widget);
 }
 
-/// At least one row high, so that a column of buttons has one rhythm.
 pub fn measure(self: *Button, space: geometry.Size) Widget.Error!geometry.Size {
-    const row = self.widget.resolvedStyle().height orelse self.widget.ui.theme.metrics.row_height;
-    return (try self.widget.measureChildren(space)).max(.{ .height = row });
+    return (try self.widget.measureChildren(space)).max(.{ .height = Control.rowHeight(&self.widget) });
 }
 
 pub fn event(self: *Button, what: Widget.Event) bool {
@@ -59,5 +66,5 @@ pub fn tick(self: *Button, delta_seconds: f32) bool {
 }
 
 pub fn paint(self: *Button, list: *draw.List) Widget.Error!void {
-    try self.control.paint(&self.widget, self.widget.resolvedStyle(), list);
+    try self.control.paint(&self.widget, self.widget.bounds, false, list);
 }

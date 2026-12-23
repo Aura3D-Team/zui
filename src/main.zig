@@ -16,7 +16,9 @@ pub fn main(init: std.process.Init) !void {
     var stdout = std.Io.File.stdout().writer(init.io, &buffer);
     const out = &stdout.interface;
 
-    var ui: zui.Ui = .init(init.gpa, .{});
+    var glyphs: zui.text.GlyphCache = try .init(init.gpa);
+    defer glyphs.deinit();
+    var ui: zui.Ui = .init(init.gpa, .{ .font = &.builtin, .glyphs = &glyphs });
     defer ui.deinit();
     const panel = try ui.setContent(zui.widgets.Box, .{ .gap = 4, .part = .panel });
     panel.widget.layout().padding = .all(8);

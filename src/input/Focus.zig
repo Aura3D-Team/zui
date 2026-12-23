@@ -2,6 +2,7 @@
 
 const Focus = @This();
 
+// lint: allow(import_cycle) it points to a widget, whose events name its `Reason`
 const Widget = @import("../Widget.zig");
 
 widget: ?*Widget = null,
@@ -26,7 +27,8 @@ pub fn set(self: *Focus, widget: ?*Widget, reason: Reason) void {
 /// To the next widget in tree order that can have it, or the one before. After the last comes the first. False when
 /// there is none.
 pub fn move(self: *Focus, root: *Widget, direction: enum { next, previous }) bool {
-    const start = self.widget orelse root;
+    // From the start when the focus is outside, as when a menu opens.
+    const start = if (root.contains(self.widget)) self.widget orelse root else root;
     var node = start;
     while (true) {
         node = switch (direction) {

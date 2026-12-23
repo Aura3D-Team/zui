@@ -2,6 +2,7 @@
 
 const std = @import("std");
 
+/// One child, along the axis that is shared.
 pub const Item = struct {
     /// What the content needs.
     base: f32 = 0,
@@ -56,6 +57,7 @@ pub fn total(items: []const Item, comptime field: enum { base, length }, gap: f3
     return sum;
 }
 
+/// What the gaps between `count` items take.
 pub fn gaps(count: usize, gap: f32) f32 {
     return gap * @as(f32, @floatFromInt(count -| 1));
 }

@@ -26,6 +26,7 @@ const geometry = @import("geometry.zig");
 const layout_types = @import("layout.zig");
 const Focus = @import("input/Focus.zig");
 const Theme = @import("Theme.zig");
+// lint: allow(import_cycle) a widget points to the interface that owns it
 const Ui = @import("Ui.zig");
 const Point = geometry.Point;
 const Rect = geometry.Rect;
@@ -48,6 +49,12 @@ spec: layout_types.Spec = .{},
 bounds: Rect = .{},
 /// What `measureIn` found, without the margin.
 measured: Size = .{},
+/// The last layout: what it was for, and when, as `Ui.epoch` counts. The same again is skipped, with all that is inside.
+/// 0 when it has to be done again: see `relayout`.
+measured_for: Size = .{},
+measured_at: u32 = 0,
+arranged_in: Rect = .{},
+arranged_at: u32 = 0,
 
 part: Theme.Part = .container,
 /// Change it through `style`.
@@ -72,6 +79,7 @@ animation: std.DoublyLinkedList.Node = .{},
 is_animating: bool = false,
 is_removed: bool = false,
 
+/// Whether it is drawn, and whether it takes up room.
 pub const Visibility = enum {
     visible,
     /// Not drawn, but its place stays empty.
@@ -96,9 +104,14 @@ pub const Event = union(enum) {
     pointer_leave,
     /// The press is over and did not become a click.
     pointer_cancel,
+    /// A finger that pressed something inside this widget moved. True takes the press over: capture the pointer first.
+    pointer_drag: Drag,
     focus_in: Focus.Reason,
     focus_out,
 };
+
+/// Where the finger is, and where it went down.
+pub const Drag = struct { at: event_types.Pointer, pressed_at: Point };
 
 /// The hooks of one widget type, or their defaults.
 pub const VTable = struct {
@@ -175,7 +188,7 @@ pub fn add(self: *Widget, comptime W: type, options: W.Options) Error!*W {
     child.widget.previous = self.last_child;
     if (self.last_child) |last| last.next = &child.widget else self.first_child = &child.widget;
     self.last_child = &child.widget;
-    self.ui.needs_layout = true;
+    self.relayout();
     return child;
 }
 
@@ -187,16 +200,41 @@ pub fn remove(self: *Widget) void {
     self.ui.letGo(self);
 
     if (self.parent) |parent| {
+        parent.relayout();
         if (self.previous) |previous| previous.next = self.next else parent.first_child = self.next;
         if (self.next) |next| next.previous = self.previous else parent.last_child = self.previous;
-    } else if (self.ui.content == self) self.ui.content = null;
+    } else if (self.ui.content == self) self.ui.content = null else self.ui.overlay.forget(self);
     self.parent = null;
     self.previous = null;
     self.ui.throwAway(self);
 }
 
+/// Like `remove`, for each child.
 pub fn removeChildren(self: *Widget) void {
     while (self.first_child) |child| child.remove();
+}
+
+/// Counts them: not for every frame of a long list.
+pub fn childCount(self: *const Widget) usize {
+    var count: usize = 0;
+    var node = self.first_child;
+    while (node) |child| : (node = child.next) count += 1;
+    return count;
+}
+
+/// The one that `index` children come before, or null.
+pub fn childAt(self: *const Widget, index: usize) ?*Widget {
+    var node = self.first_child;
+    for (0..index) |_| node = (node orelse return null).next;
+    return node;
+}
+
+/// Its place among its siblings.
+pub fn siblingIndex(self: *const Widget) usize {
+    var index: usize = 0;
+    var node = self.previous;
+    while (node) |sibling| : (node = sibling.previous) index += 1;
+    return index;
 }
 
 /// Frees it and its children at once. Only `Ui` may, when nothing can point at them anymore.
@@ -217,22 +255,36 @@ pub fn contains(self: *const Widget, other: ?*const Widget) bool {
 
 // Layout
 
+/// Asks for a new layout of this widget, because its content or its children changed. Its neighbors are not measured
+/// again, however many there are.
+pub fn relayout(self: *Widget) void {
+    self.ui.needs_layout = true;
+    var node: ?*Widget = self;
+    while (node) |widget| : (node = widget.parent) {
+        widget.measured_at = 0;
+        widget.arranged_at = 0;
+    }
+}
+
 /// To change size and place. Asks for a new layout.
 ///
 /// ```zig
 /// button.widget.layout().width = .{ .fill = 1 };
 /// ```
 pub fn layout(self: *Widget) *layout_types.Spec {
-    self.ui.needs_layout = true;
+    self.relayout();
     return &self.spec;
 }
 
 /// How much of `space` it wants, with its margin. An infinite space is normal: the parent has no size yet either.
 pub fn measureIn(self: *Widget, space: Size) Error!Size {
-    self.measured = .{};
-    if (self.visibility == .collapsed) return .{};
     const spec = &self.spec;
     const margin = spec.margin.size();
+    if (self.measured_at == self.ui.epoch and std.meta.eql(space, self.measured_for)) return self.measured.add(margin);
+    self.measured_at = 0;
+    self.arranged_at = 0;
+    self.measured = .{};
+    if (self.visibility == .collapsed) return .{};
     const box = space.sub(margin);
     const inset = self.vtable.insets(self).size();
     const width = spec.width.resolve(box.width);
@@ -242,6 +294,8 @@ pub fn measureIn(self: *Widget, space: Size) Error!Size {
     const content = (try self.vtable.measure(self, outer.min(spec.max).sub(inset))).add(inset);
     const size: Size = .{ .width = width orelse content.width, .height = height orelse content.height };
     self.measured = spec.clamp(size).min(box);
+    self.measured_for = space;
+    self.measured_at = self.ui.epoch;
     return self.measured.add(margin);
 }
 
@@ -251,6 +305,8 @@ pub fn arrangeIn(self: *Widget, slot: Rect) Error!void {
         self.bounds = .{};
         return;
     }
+    if (self.arranged_at == self.ui.epoch and std.meta.eql(slot, self.arranged_in)) return;
+    self.arranged_at = 0;
     const spec = &self.spec;
     const box = slot.inset(spec.margin);
     const available = box.size();
@@ -263,6 +319,8 @@ pub fn arrangeIn(self: *Widget, slot: Rect) Error!void {
         .y = box.min.y + spec.vertical.offset(available.height, size.height),
     }, size);
     try self.vtable.arrange(self, self.contentRect());
+    self.arranged_in = slot;
+    self.arranged_at = self.ui.epoch;
 }
 
 fn stretches(length: layout_types.Length, alignment: layout_types.Alignment) bool {
@@ -279,11 +337,12 @@ pub fn contentRect(self: *const Widget) Rect {
 
 // State
 
+/// A widget that no longer shows also loses the focus and the pointer.
 pub fn setVisibility(self: *Widget, visibility: Visibility) void {
     if (self.visibility == visibility) return;
     self.visibility = visibility;
     if (visibility != .visible) self.ui.letGo(self);
-    self.ui.needs_layout = true;
+    self.relayout();
 }
 
 /// A disabled widget and its children are dimmed and react to nothing. They still keep a click from what is behind.
@@ -304,7 +363,9 @@ pub fn isShown(self: *const Widget) bool {
 
 /// In the tree, and not removed.
 fn isAttached(self: *const Widget) bool {
-    return if (self.ui.content) |root| root.contains(self) else false;
+    var root = self;
+    while (root.parent) |parent| root = parent;
+    return root == self.ui.content or self.ui.overlay.find(root) != null;
 }
 
 /// Neither it nor anything above is disabled.
@@ -319,6 +380,7 @@ pub fn isHovered(self: *const Widget) bool {
     return self.contains(self.ui.pointer.hovered);
 }
 
+/// Whether the keys go to this widget itself, not to a child.
 pub fn hasFocus(self: *const Widget) bool {
     return self.ui.focus.widget == self;
 }
@@ -327,7 +389,7 @@ pub fn hasFocus(self: *const Widget) bool {
 
 /// To change the look of this widget only. Asks for a new layout, because the padding may change.
 pub fn style(self: *Widget) *Theme.Override {
-    self.ui.needs_layout = true;
+    self.relayout();
     return &self.override;
 }
 
@@ -356,6 +418,7 @@ pub fn paintTree(self: *Widget, list: *draw.List) Error!void {
 
 // Input
 
+/// To this widget only. Returns whether it took the event.
 pub fn send(self: *Widget, event: Event) bool {
     return self.vtable.event(self, event);
 }

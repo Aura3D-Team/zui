@@ -9,6 +9,7 @@ pub const Color = struct {
     b: f32 = 0,
     a: f32 = 0,
 
+    /// Nothing to see.
     pub const transparent: Color = .{};
 
     /// From linear values that are not yet multiplied by `a`.

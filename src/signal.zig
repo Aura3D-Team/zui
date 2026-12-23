@@ -25,10 +25,12 @@ pub fn Listener(comptime Args: type) type {
             }.call };
         }
 
+        /// The type of the function for a context of this type.
         pub fn Callback(comptime Context: type) type {
             return if (Args == void) fn (Context) void else fn (Context, Args) void;
         }
 
+        /// Runs the callback with its context.
         pub fn call(self: Self, args: Args) void {
             self.function(self.context, args);
         }

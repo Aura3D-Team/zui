@@ -42,6 +42,7 @@ pub fn parse(comptime text: []const u8) Shortcut {
     };
 }
 
+/// Whether `press` is this key with exactly these modifiers.
 pub fn matches(self: Shortcut, press: event.KeyPress) bool {
     return press.key == self.key and press.modifiers == self.modifiers;
 }

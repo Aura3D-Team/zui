@@ -17,6 +17,7 @@ options: Options,
 /// One per child that is not collapsed, in order. `measure` fills it and `arrange` reads it.
 items: std.ArrayList(flex.Item) = .empty,
 
+/// What it starts with.
 pub const Options = struct {
     axis: geometry.Axis = .vertical,
     /// Between each two children.
@@ -38,7 +39,7 @@ pub fn deinit(self: *Box) void {
 
 /// To change the options. Asks for a new layout.
 pub fn edit(self: *Box) *Options {
-    self.widget.ui.needs_layout = true;
+    self.widget.relayout();
     return &self.options;
 }
 

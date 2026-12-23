@@ -1,0 +1,14 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  zig:
+    # The standard, unit tests, and the Windows and Android builds.
+    uses: Aura3D-Team/aura3d/.github/workflows/zig.yml@main
+    with:
+      siblings: zlinter
+    secrets: inherit

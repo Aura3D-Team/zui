@@ -21,6 +21,7 @@ pub const Event = union(enum) {
     focus_lost,
 };
 
+/// The mouse, a finger or a pen at one moment.
 pub const Pointer = struct {
     position: Point,
     /// When it happened, on any clock that never goes back. Double clicks are measured with it.
@@ -38,6 +39,7 @@ pub const Pointer = struct {
     pub const Button = enum { left, right, middle };
 };
 
+/// A turn of the mouse wheel, or a scroll on a touchpad.
 pub const Wheel = struct {
     position: Point,
     /// In lines. Positive goes to the end of the content: down and right.
@@ -45,6 +47,7 @@ pub const Wheel = struct {
     modifiers: Modifiers = .{},
 };
 
+/// A key that went down or up.
 pub const KeyPress = struct {
     /// What the keyboard layout says this key is. Shortcuts use it.
     key: Key,
@@ -79,6 +82,7 @@ pub const Cursor = enum {
 };
 
 // zig fmt: off
+/// Named after the US layout.
 pub const Key = enum {
     unknown,
     a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z,

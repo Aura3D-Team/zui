@@ -3,6 +3,9 @@
 
 const std = @import("std");
 
+/// Of this package, as its `build.zig.zon` says.
+pub const version = @import("build_options").zui_version;
+
 pub const Ui = @import("Ui.zig");
 pub const Widget = @import("Widget.zig");
 pub const widgets = @import("widgets.zig");
@@ -21,8 +24,11 @@ pub const geometry = @import("geometry.zig");
 pub const input = @import("input.zig");
 pub const layout = @import("layout.zig");
 pub const signal = @import("signal.zig");
+pub const text = @import("text.zig");
 
 test {
     std.testing.refAllDecls(@This());
     std.testing.refAllDecls(widgets);
+    std.testing.refAllDecls(draw);
+    std.testing.refAllDecls(text);
 }

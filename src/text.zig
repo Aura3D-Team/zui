@@ -1,10 +1,7 @@
-//! Re-exports `text/`: fonts, shaping, wrapping, glyph storage and editing.
-//!
-//! The pipeline: string -> `segment` (where may it break?) -> `Shaper` (which glyphs, where?) -> `Paragraph` (lines) ->
-//! `GlyphCache` (pixels or curves) -> draw list.
-//!
-//! In Aura3D (C++ 0.13)
-//! - `engine/include/aura/UI/Text/TextEngine.h` (`ITextShaper`, `AtlasTextShaper`, `TextStyle`) and `Text/Utf8.h`.
-//!
-//! Links
-//! - The best overview of all the steps: https://raphlinus.github.io/text/2020/10/26/text-layout.html
+//! From bytes to glyphs in place: `Font` knows the shapes, `Paragraph` puts them in lines, `GlyphCache` keeps their
+//! pictures for the renderer, and `Edit` changes the bytes.
+
+pub const Font = @import("text/Font.zig");
+pub const GlyphCache = @import("text/GlyphCache.zig");
+pub const Paragraph = @import("text/Paragraph.zig");
+pub const Edit = @import("text/Edit.zig");

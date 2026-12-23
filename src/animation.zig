@@ -31,6 +31,7 @@ pub const Transition = struct {
         return true;
     }
 
+    /// Whether `tick` still has something to move.
     pub fn isRunning(self: *const Transition) bool {
         return self.duration > 0;
     }

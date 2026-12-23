@@ -58,7 +58,13 @@ pub const Spec = struct {
     padding: geometry.Thickness = .{},
     horizontal: Alignment = .stretch,
     vertical: Alignment = .stretch,
+    /// Where it is in a `widgets.Grid`.
+    cell: Cell = .{},
 
+    /// Counts from 0, from the top left.
+    pub const Cell = struct { row: u16 = 0, column: u16 = 0, row_span: u16 = 1, column_span: u16 = 1 };
+
+    /// The width or the height, by the axis.
     pub fn length(self: *const Spec, axis: geometry.Axis) Length {
         return switch (axis) {
             .horizontal => self.width,
