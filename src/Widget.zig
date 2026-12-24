@@ -133,7 +133,7 @@ pub const VTable = struct {
                 return widget.as(W).arrange(content);
             }
             fn insets(widget: *const Widget) geometry.Thickness {
-                return @as(*const W, @fieldParentPtr("widget", widget)).insets();
+                return @as(*const W, @alignCast(@fieldParentPtr("widget", widget))).insets();
             }
             fn paint(widget: *Widget, list: *draw.List) Error!void {
                 return widget.as(W).paint(list);
@@ -142,7 +142,7 @@ pub const VTable = struct {
                 return widget.as(W).event(what);
             }
             fn hits(widget: *const Widget, point: Point) bool {
-                return @as(*const W, @fieldParentPtr("widget", widget)).hits(point);
+                return @as(*const W, @alignCast(@fieldParentPtr("widget", widget))).hits(point);
             }
             fn tick(widget: *Widget, delta_seconds: f32) bool {
                 return widget.as(W).tick(delta_seconds);
@@ -176,7 +176,8 @@ pub fn init(comptime W: type, ui: *Ui) Widget {
 
 /// The widget this one is part of. `W` has to be its type.
 pub fn as(self: *Widget, comptime W: type) *W {
-    return @fieldParentPtr("widget", self);
+    // `W` may need more than its `widget`, as on 32-bit systems.
+    return @alignCast(@fieldParentPtr("widget", self));
 }
 
 // The tree

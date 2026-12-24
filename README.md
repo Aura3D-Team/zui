@@ -36,7 +36,7 @@ What `events` holds is a `zui.Event` per event of the window library, and `draw`
 ## Use it
 
 ```sh
-zig fetch --save git+https://github.com/Aura3D-Team/zui#v0.1.0
+zig fetch --save git+https://github.com/Aura3D-Team/zui
 ```
 
 ```zig
@@ -47,7 +47,7 @@ exe.root_module.addImport("zui", zui.module("zui"));
 
 ## Build
 
-Needs Zig 0.17.1. Fonts are read by [stb_truetype](https://github.com/nothings/stb), so an app links libc. A clone of this repository also needs [zlinter](https://github.com/Aura3D-Team/zlinter) in the folder next to it.
+Needs Zig 0.17.1. Fonts are read by [stb_truetype](https://github.com/nothings/stb), so an app links libc.
 
 | Command | |
 |---|---|

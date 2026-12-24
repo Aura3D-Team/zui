@@ -7,8 +7,8 @@ on:
 
 jobs:
   zig:
-    # The standard, unit tests, and the Windows and Android builds.
+    # The standard, unit tests, and the Windows, Android and WebAssembly builds.
     uses: Aura3D-Team/aura3d/.github/workflows/zig.yml@main
     with:
-      siblings: zlinter
+      targets: x86_64-windows-gnu aarch64-linux-android wasm32-wasi
     secrets: inherit
