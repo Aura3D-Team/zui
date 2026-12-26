@@ -96,6 +96,11 @@ pub fn event(self: *Dropdown, what: Widget.Event) bool {
                 self.selected.set(self.highlighted);
                 return true;
             },
+            // The focus moves on, and the list does not stay behind.
+            .tab => {
+                self.close();
+                return false;
+            },
             else => return false,
         };
         if (self.list == null) self.selected.set(wanted) else self.highlight(wanted);
@@ -155,6 +160,8 @@ fn forgetList(self: *Dropdown) void {
 }
 
 fn take(self: *Dropdown, item: *Selectable) void {
+    // The press moved it to the item.
+    self.widget.takeFocus(.pointer);
     self.selected.set(item.widget.siblingIndex());
 }
 
