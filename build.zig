@@ -22,14 +22,20 @@ pub fn build(b: *std.Build) void {
     zui.addCSourceFile(.{ .file = b.path("src/c/stb_truetype.c") });
 
     const demo = b.addExecutable(.{ .name = "zui", .root_module = programModule(b, zui, "src/main.zig") });
-    // Zig has no libc for Android: an app brings it with its NDK.
-    if (!target.result.abi.isAndroid()) b.installArtifact(demo);
+    // Zig has no libc for Android: `--libc` names the one of its NDK, and that links only dynamically.
+    if (target.result.abi.isAndroid()) demo.linkage = .dynamic;
+    b.installArtifact(demo);
     b.step("run", "Click through an interface without a window, and print what it would draw").dependOn(&b.addRunArtifact(demo).step);
 
     const test_step = b.step("test", "Run the unit tests, and interfaces driven by events");
     const test_roots = [_]*std.Build.Module{ zui, programModule(b, zui, "tests/interaction.zig") };
-    for (test_roots) |root|
-        test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = root })).step);
+    for (test_roots) |root| {
+        const tests = b.addTest(.{ .root_module = root });
+        if (target.result.abi.isAndroid()) tests.linkage = .dynamic;
+        test_step.dependOn(&b.addRunArtifact(tests).step);
+        // So that cross-compiling checks all the code.
+        b.getInstallStep().dependOn(&tests.step);
+    }
 
     const docs = b.addInstallDirectory(.{
         .source_dir = b.addLibrary(.{ .name = "zui", .root_module = zui }).getEmittedDocs(),
