@@ -95,6 +95,8 @@ pub fn event(self: *TextField, what: Widget.Event) bool {
         },
         .pointer_move => |at| {
             if (!self.control.is_pressed or self.edit.last == .other) return false;
+            // The hand hardly ever rests while it double clicks: the word stays selected.
+            if (self.widget.ui.pointer.press.click_count > 1) return true;
             self.edit.select(self.edit.anchor, self.byteAt(at.position) catch return true);
             self.caretMoved();
             return true;
