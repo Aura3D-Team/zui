@@ -70,7 +70,8 @@ pub fn find(self: *const Overlay, root: *const Widget) ?usize {
     return null;
 }
 
-/// Closes the popup `member` is in, and those it was opened from: what a menu does once an item is chosen.
+/// Closes the popup `member` is in, and the menus it was opened from: what a menu does once an item is chosen. A dialog
+/// with a dropdown in it stays.
 pub fn closeChain(self: *Overlay, member: *Widget) void {
     var first: ?*Widget = null;
     var node: ?*Widget = member;
@@ -78,6 +79,7 @@ pub fn closeChain(self: *Overlay, member: *Widget) void {
         const entry = for (self.entries.items) |entry| {
             if (entry.widget.contains(inside)) break entry;
         } else break;
+        if (first != null and entry.widget.role != .menu) break;
         first = entry.widget;
         node = entry.popup.owner;
     }
