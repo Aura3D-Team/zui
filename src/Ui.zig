@@ -323,12 +323,14 @@ fn emptyTrash(self: *Ui) void {
 }
 
 fn arrange(self: *Ui) Error!void {
+    // First: a widget that hears of its focus meanwhile may ask for another layout.
+    self.needs_layout = false;
+    errdefer self.needs_layout = true;
     if (self.content) |content| {
         _ = try content.measureIn(self.size);
         try content.arrangeIn(self.surface());
     }
     try self.overlay.arrange(self.surface());
-    self.needs_layout = false;
     self.needs_hover = true;
     self.needs_paint = true;
 }
