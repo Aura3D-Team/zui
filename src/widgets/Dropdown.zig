@@ -160,6 +160,7 @@ fn take(self: *Dropdown, item: *Selectable) void {
 
 fn highlight(self: *Dropdown, index: usize) void {
     self.highlighted = index;
+    self.list.?.reveal(index);
     var i: usize = 0;
     while (self.list.?.column.widget.childAt(i)) |row| : (i += 1) row.as(Selectable).setSelected(i == index);
 }

@@ -13,13 +13,18 @@ const std = @import("std");
 const geometry = @import("../geometry.zig");
 const Box = @import("Box.zig");
 const Listener = @import("../signal.zig").Listener;
+const ScrollView = @import("ScrollView.zig");
 const Selectable = @import("Selectable.zig");
 const Separator = @import("Separator.zig");
 const Ui = @import("../Ui.zig");
 const Widget = @import("../Widget.zig");
 
 widget: Widget,
+/// Moves only while there are more items than fit on the surface.
+scroll: *ScrollView,
 column: *Box,
+/// The item to scroll to once it has its place: see `reveal`.
+revealed: ?usize = null,
 /// What fills the submenus, by item.
 submenus: std.AutoHashMapUnmanaged(*Selectable, Listener(*Menu)) = .empty,
 
@@ -27,10 +32,12 @@ submenus: std.AutoHashMapUnmanaged(*Selectable, Listener(*Menu)) = .empty,
 pub const Options = struct {};
 
 pub fn init(self: *Menu, ui: *Ui, _: Options) Widget.Error!void {
-    self.* = .{ .widget = .init(Menu, ui), .column = undefined };
+    self.* = .{ .widget = .init(Menu, ui), .scroll = undefined, .column = undefined };
     self.widget.part = .popup;
     self.widget.role = .menu;
-    self.column = try self.widget.add(Box, .{ .gap = 1 });
+    self.scroll = try self.widget.add(ScrollView, .{});
+    self.scroll.widget.style().surface = .{};
+    self.column = try self.scroll.widget.add(Box, .{ .gap = 1 });
 }
 
 pub fn deinit(self: *Menu) void {
@@ -39,6 +46,28 @@ pub fn deinit(self: *Menu) void {
 
 pub fn insets(self: *const Menu) geometry.Thickness {
     return .all(self.widget.resolvedStyle().padding);
+}
+
+pub fn measure(self: *Menu, space: geometry.Size) Widget.Error!geometry.Size {
+    const items = try self.column.widget.measureIn(.{ .width = space.width, .height = std.math.inf(f32) });
+    const is_long = items.height > space.height;
+    self.scroll.options.vertical = is_long;
+    self.scroll.widget.clips_children = is_long;
+    const view = try self.scroll.widget.measureIn(space);
+    return .{ .width = view.width, .height = @min(items.height, space.height) };
+}
+
+pub fn arrange(self: *Menu, content: geometry.Rect) Widget.Error!void {
+    try self.scroll.widget.arrangeIn(content);
+    const index = self.revealed orelse return;
+    self.revealed = null;
+    if (self.column.widget.childAt(index)) |item| self.scroll.scrollTo(item.bounds);
+}
+
+/// Scrolls to an item, also right after the menu opened.
+pub fn reveal(self: *Menu, index: usize) void {
+    self.revealed = index;
+    self.widget.relayout();
 }
 
 /// `shortcut` is only shown: `Ui.addShortcut` makes it work.
@@ -65,11 +94,13 @@ pub fn addSubmenu(self: *Menu, text: []const u8, context: anytype, comptime fill
 pub fn event(self: *Menu, what: Widget.Event) bool {
     if (what != .key_down) return false;
     const focus = &self.widget.ui.focus;
-    return switch (what.key_down.key) {
+    const is_moved = switch (what.key_down.key) {
         .down => focus.move(&self.widget, .next),
         .up => focus.move(&self.widget, .previous),
-        else => false,
+        else => return false,
     };
+    if (focus.widget) |item| if (item.parent == &self.column.widget) self.reveal(item.siblingIndex());
+    return is_moved;
 }
 
 fn choose(self: *Menu, _: *Selectable) void {
