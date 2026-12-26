@@ -187,9 +187,16 @@ fn caretMoved(self: *TextField) void {
 
 /// Moves on while it has the focus, for the caret to blink.
 pub fn tick(self: *TextField, delta_seconds: f32) bool {
-    const is_hovering = self.control.tick(&self.widget, delta_seconds);
+    const is_hovering = self.control.hover.isRunning() and self.control.tick(&self.widget, delta_seconds);
+    const was_shown = self.showsCaret();
     self.blink_seconds += delta_seconds;
+    if (self.showsCaret() != was_shown) self.widget.ui.needs_paint = true;
     return is_hovering or self.widget.hasFocus();
+}
+
+/// Half of the time.
+fn showsCaret(self: *const TextField) bool {
+    return @mod(self.blink_seconds, 1) < 0.5;
 }
 
 pub fn paint(self: *TextField, list: *draw.List) Widget.Error!void {
@@ -225,7 +232,7 @@ pub fn paint(self: *TextField, list: *draw.List) Widget.Error!void {
     if (!has_focus or self.options.is_read_only) return;
     const place: Rect = .{ .min = caret.min.add(origin), .max = caret.max.add(origin).add(.{ .x = 1 }) };
     widget.caret = place;
-    if (@mod(self.blink_seconds, 1) < 0.5) try list.rect(place, .{ .fill = style.text });
+    if (self.showsCaret()) try list.rect(place, .{ .fill = style.text });
 }
 
 /// The text as it shows, or something else in its place.
