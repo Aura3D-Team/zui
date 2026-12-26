@@ -27,6 +27,8 @@ pub const Options = struct {
     /// Breaks lines where the space ends. Otherwise only at line breaks.
     wraps: bool = false,
     alignment: Paragraph.Alignment = .left,
+    /// Less than 1 for text that matters less: how much of its color shows.
+    strength: f32 = 1,
 };
 
 pub fn init(self: *Label, ui: *Ui, options: Options) Widget.Error!void {
@@ -84,7 +86,7 @@ pub fn paint(self: *Label, list: *draw.List) Widget.Error!void {
     // What does not fit is cut off.
     const outside = list.clipTo(self.widget.bounds);
     defer list.clip = outside;
-    try list.text(paragraph, origin, self.widget.resolvedStyle().text.fade(self.widget.opacity()));
+    try list.text(paragraph, origin, self.widget.resolvedStyle().text.fade(self.widget.opacity() * self.options.strength));
 }
 
 fn shaped(self: *Label, width: f32) Widget.Error!*const Paragraph {

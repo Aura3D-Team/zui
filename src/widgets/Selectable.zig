@@ -36,9 +36,7 @@ pub fn init(self: *Selectable, ui: *Ui, options: Options) Widget.Error!void {
     self.label = try self.widget.add(Label, .{ .text = options.text });
     self.widget.name = self.label.text;
     if (options.detail.len == 0) return;
-    const detail = try self.widget.add(Label, .{ .text = options.detail, .alignment = .right });
-    detail.widget.style().text = ui.theme.parts.get(.label).text.fade(0.55);
-    self.detail = detail;
+    self.detail = try self.widget.add(Label, .{ .text = options.detail, .alignment = .right, .strength = 0.55 });
 }
 
 pub fn deinit(self: *Selectable) void {

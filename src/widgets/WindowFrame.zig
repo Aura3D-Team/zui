@@ -54,9 +54,8 @@ fn addButton(self: *WindowFrame, name: []const u8, sign: Sign.Options) Widget.Er
     const button = try self.row.widget.add(Button, .{ .name = name });
     button.widget.layout().width = .{ .px = button_width };
     button.widget.is_focusable = false;
-    var surface = button.widget.resolvedStyle().surface;
-    surface.normal = .transparent;
-    button.widget.style().* = .{ .surface = surface, .radius = 0 };
+    // Flat until the pointer is over it, like a row of a menu.
+    button.widget.part = .menu_item;
     _ = try button.widget.add(Sign, sign);
     return button;
 }

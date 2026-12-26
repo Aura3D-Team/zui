@@ -176,5 +176,6 @@ fn show(self: *Dropdown, selected: ?usize) void {
     const text = if (selected) |index| self.options.items[index] else self.options.placeholder;
     // Without memory the old text stays, which the next change puts right.
     self.label.setText(text) catch {};
-    self.label.widget.style().text = if (selected == null) self.widget.resolvedStyle().text.fade(0.5) else null;
+    self.label.options.strength = if (selected == null) 0.5 else 1;
+    self.widget.ui.needs_paint = true;
 }
