@@ -127,6 +127,8 @@ fn key(self: *TextField, press: event_types.KeyPress) Widget.Error!bool {
     const modifiers = press.modifiers;
     const is_command = modifiers.ctrl or modifiers.super;
     const unit: text_types.Edit.Unit = if (is_command) .word else .character;
+    // The character comes as text.
+    if (!is_command and !modifiers.alt and typesCharacter(press.key)) return true;
     switch (press.key) {
         .left => edit.move(.back, unit, modifiers.shift),
         .right => edit.move(.forward, unit, modifiers.shift),
@@ -154,11 +156,19 @@ fn key(self: *TextField, press: event_types.KeyPress) Widget.Error!bool {
             if (!is_command or self.options.is_read_only) return is_command;
             self.finish(if (press.key == .y or modifiers.shift) try edit.redo() else try edit.undo());
         },
-        // The character comes as text.
-        else => return !is_command and !modifiers.alt and @backingInt(press.key) < @backingInt(event_types.Key.f1),
+        else => return false,
     }
     self.caretMoved();
     return true;
+}
+
+/// `unknown` may be a letter of another keyboard layout.
+fn typesCharacter(which: event_types.Key) bool {
+    const place = @backingInt(which);
+    for ([_][2]event_types.Key{
+        .{ .unknown, .digit_9 }, .{ .space, .space }, .{ .minus, .slash }, .{ .keypad_0, .keypad_add },
+    }) |range| if (place >= @backingInt(range[0]) and place <= @backingInt(range[1])) return true;
+    return false;
 }
 
 fn finish(self: *TextField, is_changed: bool) void {
