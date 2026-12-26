@@ -47,6 +47,10 @@ pub fn deinit(self: *Label) void {
 pub fn setText(self: *Label, text: []const u8) Widget.Error!void {
     if (std.mem.eql(u8, text, self.text)) return;
     const copy = try self.widget.ui.allocator.dupe(u8, text);
+    // What is named after its label, such as a check box, gets the new name too.
+    if (self.widget.parent) |parent| if (self.text.len > 0 and parent.name.ptr == self.text.ptr) {
+        parent.name = copy;
+    };
     self.widget.ui.allocator.free(self.text);
     self.text = copy;
     self.widget.name = copy;
