@@ -100,8 +100,13 @@ fn take(self: *TabView, tab: *Selectable) void {
 
 fn show(self: *TabView, current: usize) void {
     var i: usize = 0;
-    while (self.bar.widget.childAt(i)) |tab| : (i += 1) {
+    var node = self.bar.widget.first_child;
+    var pages = self.pages.widget.first_child;
+    while (node) |tab| : (i += 1) {
+        const page = pages orelse return; // `addTab` had no memory for it
         tab.as(Selectable).setSelected(i == current);
-        self.pages.widget.childAt(i).?.setVisibility(if (i == current) .visible else .collapsed);
+        page.setVisibility(if (i == current) .visible else .collapsed);
+        node = tab.next;
+        pages = page.next;
     }
 }
