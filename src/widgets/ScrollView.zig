@@ -45,6 +45,8 @@ pub const Options = struct {
 /// A finger moves this far before it scrolls instead of pressing what is under it.
 const slop = 8;
 const fling_min_speed = 120;
+/// A finger that rested this long before it lifts lets nothing fly.
+const fling_rest_ns = 50 * std.time.ns_per_ms;
 /// What is left of a fling's speed after a second.
 const fling_kept = 0.04;
 
@@ -143,9 +145,12 @@ pub fn event(self: *ScrollView, what: Widget.Event) bool {
             .finger => |*finger| self.dragFinger(finger, at),
             else => return false,
         },
-        .pointer_up => {
-            const velocity = if (self.drag == .finger) self.drag.finger.velocity else Point{};
-            if (self.drag != .finger and self.drag != .thumb) return false;
+        .pointer_up => |at| {
+            const velocity = switch (self.drag) {
+                .finger => |finger| if (at.time_ns -| finger.time_ns < fling_rest_ns) finger.velocity else Point{},
+                .thumb => Point{},
+                else => return false,
+            };
             self.drag = if (velocity.distance(.{}) >= fling_min_speed) .{ .fling = velocity } else .none;
             self.widget.ui.pointer.release(&self.widget);
             self.widget.ui.needs_paint = true;
