@@ -64,7 +64,8 @@ pub fn scrollTo(self: *ScrollView, area: Rect) void {
         const before = along(area.min, axis) - along(view.min, axis);
         const after = along(area.max, axis) - along(view.max, axis);
         const change = if (before < 0) before else if (after > 0) @min(after, before) else continue;
-        self.moveTo(axis, self.offset[@backingInt(axis)].target + change, true);
+        // From where the content is, as `area` is too, and not from where it slides to.
+        self.moveTo(axis, self.offset[@backingInt(axis)].value + change, true);
     }
 }
 
