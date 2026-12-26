@@ -53,6 +53,10 @@ measured: Size = .{},
 /// 0 when it has to be done again: see `relayout`.
 measured_for: Size = .{},
 measured_at: u32 = 0,
+/// The answer before the last one: a `Grid` asks each child about two spaces, every time.
+earlier: struct { measured: Size = .{}, space: Size = .{}, at: u32 = 0 } = .{},
+/// The space that the `measure` hook ran for last. What it kept for the `arrange` hook belongs to it.
+prepared_for: Size = .{},
 arranged_in: Rect = .{},
 arranged_at: u32 = 0,
 
@@ -263,6 +267,7 @@ pub fn relayout(self: *Widget) void {
     var node: ?*Widget = self;
     while (node) |widget| : (node = widget.parent) {
         widget.measured_at = 0;
+        widget.earlier.at = 0;
         widget.arranged_at = 0;
     }
 }
@@ -281,7 +286,13 @@ pub fn layout(self: *Widget) *layout_types.Spec {
 pub fn measureIn(self: *Widget, space: Size) Error!Size {
     const spec = &self.spec;
     const margin = spec.margin.size();
-    if (self.measured_at == self.ui.epoch and std.meta.eql(space, self.measured_for)) return self.measured.add(margin);
+    if (self.isMeasuredFor(space)) return self.measured.add(margin);
+    const last = self.earlier;
+    self.earlier = .{ .measured = self.measured, .space = self.measured_for, .at = self.measured_at };
+    self.measured = last.measured;
+    self.measured_for = last.space;
+    self.measured_at = last.at;
+    if (self.isMeasuredFor(space)) return self.measured.add(margin);
     self.measured_at = 0;
     self.arranged_at = 0;
     self.measured = .{};
@@ -296,8 +307,13 @@ pub fn measureIn(self: *Widget, space: Size) Error!Size {
     const size: Size = .{ .width = width orelse content.width, .height = height orelse content.height };
     self.measured = spec.clamp(size).min(box);
     self.measured_for = space;
+    self.prepared_for = space;
     self.measured_at = self.ui.epoch;
     return self.measured.add(margin);
+}
+
+fn isMeasuredFor(self: *const Widget, space: Size) bool {
+    return self.measured_at == self.ui.epoch and std.meta.eql(space, self.measured_for);
 }
 
 /// Places it in `slot`, and its children in it.
@@ -305,6 +321,10 @@ pub fn arrangeIn(self: *Widget, slot: Rect) Error!void {
     if (self.visibility == .collapsed) {
         self.bounds = .{};
         return;
+    }
+    if (!std.meta.eql(self.prepared_for, self.measured_for)) {
+        self.measured_at = 0;
+        _ = try self.measureIn(self.measured_for);
     }
     if (self.arranged_at == self.ui.epoch and std.meta.eql(slot, self.arranged_in)) return;
     self.arranged_at = 0;
